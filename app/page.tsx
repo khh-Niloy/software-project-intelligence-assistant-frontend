@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import Link from "next/link";
 import { DocumentItem, QAItem, GithubUser, GithubRepo } from "../lib/types";
 import {
   fetchDocuments,
@@ -14,6 +15,8 @@ import {
   getGithubLoginUrl,
   fetchGithubRepositories,
   ingestGithubRepository,
+  fetchCurrentUser,
+  logoutAccount,
 } from "../lib/api";
 import { LeftSidebar, NavItemKey } from "../components/LeftSidebar";
 import { RightSidebar, RightSidebarTab } from "../components/RightSidebar";
@@ -24,9 +27,12 @@ import {
 } from "../components/GithubWorkspace";
 import { GithubRepoSidebar } from "../components/GithubRepoSidebar";
 import { RequirementTraceabilityView } from "../components/RequirementTraceabilityView";
-import { AlertCircle, CheckCircle, Layers, Menu } from "lucide-react";
+import { OrganizationMembersView } from "../components/OrganizationMembersView";
+import { AlertCircle, ArrowRight, CheckCircle, Layers, LockKeyhole, Menu } from "lucide-react";
 
 export default function Home() {
+  const [authStatus, setAuthStatus] = useState<"checking" | "authenticated" | "unauthenticated">("checking");
+  const [authUser, setAuthUser] = useState<Awaited<ReturnType<typeof fetchCurrentUser>>["user"] | null>(null);
   const [activeNav, setActiveNav] = useState<NavItemKey>("doc-query");
   const [rightTab, setRightTab] = useState<RightSidebarTab>("documents");
 
@@ -100,6 +106,33 @@ export default function Home() {
     [],
   );
 
+  const handleLogout = useCallback(async () => {
+    try {
+      await logoutAccount();
+      setAuthUser(null);
+      setAuthStatus("unauthenticated");
+      setDocuments([]);
+      setHistory([]);
+      setGithubUser(null);
+      setGithubRepos([]);
+      setGithubQA(null);
+      setGithubHistory([]);
+      setSelectedDocumentId(null);
+      setSelectedQAId(null);
+      showToast("You have been logged out.", "success");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not log out.", "error");
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    let active = true;
+    fetchCurrentUser()
+      .then(({ user }) => { if (active) { setAuthUser(user); setAuthStatus("authenticated"); } })
+      .catch(() => { if (active) { setAuthUser(null); setAuthStatus("unauthenticated"); } });
+    return () => { active = false; };
+  }, []);
+
   const loadGithubRepos = useCallback(async () => {
     setIsLoadingRepos(true);
     try {
@@ -148,10 +181,11 @@ export default function Home() {
   }, [loadGithubRepos]);
 
   useEffect(() => {
+    if (authStatus !== "authenticated") return;
     queueMicrotask(() => {
       void loadGithubHistory();
     });
-  }, [loadGithubHistory]);
+  }, [authStatus, loadGithubHistory]);
 
   // Handle GitHub OAuth redirect parameters in URL
   useEffect(() => {
@@ -235,6 +269,11 @@ export default function Home() {
 
   // Initial load
   useEffect(() => {
+    if (authStatus === "unauthenticated") {
+      setIsInitialLoading(false);
+      return;
+    }
+    if (authStatus !== "authenticated") return;
     let active = true;
     Promise.all([fetchDocuments(), fetchQnas(), fetchGithubStatus()])
       .then(([docs, qnas, ghStatus]) => {
@@ -264,7 +303,7 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, [loadGithubRepos]);
+  }, [authStatus, loadGithubRepos]);
 
   // Auto-poll if any document is currently pending or processing
   const hasProcessingDocs = useMemo(() => {
@@ -274,14 +313,14 @@ export default function Home() {
   }, [documents]);
 
   useEffect(() => {
-    if (!hasProcessingDocs) return;
+    if (authStatus !== "authenticated" || !hasProcessingDocs) return;
 
     const interval = setInterval(() => {
       loadDocuments(true);
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [hasProcessingDocs, loadDocuments]);
+  }, [authStatus, hasProcessingDocs, loadDocuments]);
 
   // Handle Upload
   const handleUploadFile = async (file: File) => {
@@ -475,7 +514,9 @@ export default function Home() {
                 void loadGithubRepos();
               }
             }}
-            user={githubUser}
+            authenticatedUser={authUser}
+            onLogout={() => void handleLogout()}
+            authIsLoading={authStatus === "checking"}
           />
         </div>
       </div>
@@ -495,7 +536,9 @@ export default function Home() {
                 void loadGithubRepos();
               }
             }}
-            user={githubUser}
+            authenticatedUser={authUser}
+            onLogout={() => void handleLogout()}
+            authIsLoading={authStatus === "checking"}
           />
         </div>
       )}
@@ -511,7 +554,7 @@ export default function Home() {
       {/* 2. CENTER MAIN WORKSPACE TABLET */}
       <div
         className={`flex-1 flex flex-col h-full max-h-[92vh] min-w-0 ${
-          activeNav === "traceability" ? "max-w-7xl" : "max-w-5xl xl:max-w-6xl"
+          activeNav === "traceability" || activeNav === "organization" ? "max-w-7xl" : "max-w-5xl xl:max-w-6xl"
         } relative transition-all duration-300 ease-in-out`}
       >
         {/* Mobile Header Bar */}
@@ -528,10 +571,10 @@ export default function Home() {
                 ? "Project Documentation Query"
                 : activeNav === "github-query"
                   ? "Github related query (Developers)"
-                  : "Project Requirement Traceability"}
+                  : activeNav === "traceability" ? "Project Requirement Traceability" : "Organization members"}
             </span>
           </div>
-          {activeNav !== "traceability" ? (
+          {activeNav !== "traceability" && activeNav !== "organization" ? (
             <button
               onClick={() =>
                 setMobileView(mobileView === "right" ? "main" : "right")
@@ -547,7 +590,11 @@ export default function Home() {
 
         {/* Dynamic Center Page Content with Smooth Transition */}
         <div className="flex-1 flex flex-col h-full min-w-0 relative">
-          {activeNav === "doc-query" ? (
+          {authStatus === "checking" ? (
+            <section className="flex flex-1 items-center justify-center rounded-[28px] bg-white/90 text-sm text-slate-500">Checking your session…</section>
+          ) : authStatus === "unauthenticated" ? (
+            <WorkspaceLogin />
+          ) : activeNav === "doc-query" ? (
             <div
               key="doc-query"
               className="flex-1 flex flex-col h-full min-w-0 bg-white/85 backdrop-blur-2xl rounded-[28px] md:rounded-[34px] border border-white/90 shadow-[0_25px_70px_rgba(115,130,165,0.12)] overflow-hidden animate-fade-in"
@@ -604,6 +651,10 @@ export default function Home() {
                 onToggleRightSidebar={handleToggleRightSidebar}
               />
             </div>
+          ) : activeNav === "organization" ? (
+            <div key="organization" className="flex-1 min-h-0 animate-fade-in">
+              <OrganizationMembersView />
+            </div>
           ) : (
             <div
               key="traceability"
@@ -627,19 +678,19 @@ export default function Home() {
       {/* 3. RIGHT SIDEBAR SLOT: Preserves space so center never jumps; smoothly collapses for traceability */}
       <div
         className={`hidden md:flex h-full max-h-[92vh] shrink-0 items-center justify-center transition-all duration-300 ease-in-out overflow-hidden ${
-          activeNav === "traceability"
+          activeNav === "traceability" || activeNav === "organization" || authStatus !== "authenticated"
             ? "w-0 opacity-0 pointer-events-none invisible"
             : "w-80 lg:w-84"
         }`}
       >
         <div
           className={`w-full h-full transition-all duration-300 ease-in-out ${
-            isRightOpen && activeNav !== "traceability"
+            isRightOpen && activeNav !== "traceability" && activeNav !== "organization" && authStatus === "authenticated"
               ? "opacity-100 scale-100"
               : "opacity-0 scale-95 pointer-events-none invisible"
           }`}
         >
-          {activeNav === "doc-query" ? (
+          {authStatus !== "authenticated" || activeNav === "organization" || activeNav === "traceability" ? null : activeNav === "doc-query" ? (
             <div key="doc-sidebar" className="w-full h-full animate-fade-in">
               <RightSidebar
                 activeTab={rightTab}
@@ -697,7 +748,7 @@ export default function Home() {
         </div>
 
       {/* Mobile Drawer for Right Sidebar */}
-      {mobileView === "right" && activeNav !== "traceability" && (
+      {mobileView === "right" && activeNav !== "traceability" && activeNav !== "organization" && authStatus === "authenticated" && (
         <div className="md:hidden fixed inset-y-0 right-0 p-3 flex shadow-xl z-30">
           {activeNav === "doc-query" ? (
             <RightSidebar
@@ -760,5 +811,34 @@ export default function Home() {
         />
       )}
     </div>
+  );
+}
+
+function WorkspaceLogin() {
+  return (
+    <section className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[28px] border border-white/90 bg-[radial-gradient(ellipse_75%_70%_at_18%_22%,rgba(215,232,255,0.75),transparent_62%),radial-gradient(ellipse_70%_70%_at_88%_78%,rgba(255,238,226,0.72),transparent_60%)] p-5 shadow-[0_25px_70px_rgba(115,130,165,0.12)] md:rounded-[34px] sm:p-8">
+      <div className="pointer-events-none absolute -left-16 top-8 h-56 w-56 rounded-full bg-blue-200/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 -right-12 h-64 w-64 rounded-full bg-orange-200/30 blur-3xl" />
+      <div className="relative w-full max-w-xl rounded-[30px] border border-white/90 bg-white/65 px-6 py-10 text-center shadow-[0_24px_65px_rgba(115,130,165,0.13)] backdrop-blur-xl sm:px-12 sm:py-14">
+        <div className="relative mx-auto mb-7 flex h-[76px] w-[76px] items-center justify-center rounded-[25px] border border-white bg-gradient-to-br from-white via-blue-50 to-indigo-100 text-blue-600 shadow-[0_12px_32px_rgba(59,130,246,0.16)]">
+          <div className="absolute inset-1 rounded-[21px] border border-blue-100/70" />
+          <LockKeyhole className="relative h-8 w-8 stroke-[1.7]" />
+          <span className="absolute -right-2 -top-2 h-4 w-4 rounded-full border-[3px] border-white bg-orange-300 shadow-sm" />
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[30px]">
+          Your workspace is ready
+        </h1>
+        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">
+          Sign in to continue to your DevMind workspace.
+        </p>
+        <Link
+          href="/login"
+          className="group mt-8 inline-flex min-w-48 items-center justify-center gap-2 rounded-xl border border-blue-500/30 bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(59,130,246,0.28)] transition duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-[0_14px_28px_rgba(59,130,246,0.32)]"
+        >
+          Go to login
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+    </section>
   );
 }

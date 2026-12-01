@@ -15,6 +15,31 @@ import {
 } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const apiFetch: typeof fetch = (input, init = {}) => fetch(input, { credentials: 'include', ...init });
+
+async function authRequest<T>(path: string, body: unknown, method: 'POST' | 'PATCH' = 'POST'): Promise<T> {
+  const res = await apiFetch(`${API_BASE}${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(Array.isArray(json.message) ? json.message.join(', ') : json.message || 'Request failed');
+  return extractData<T>(json);
+}
+
+export const registerAccount = (body: { name: string; email: string; password: string; organizationName?: string; invitationToken?: string }) => authRequest<{ user: unknown }>('/auth/register', body);
+export const loginAccount = (body: { email: string; password: string }) => authRequest<{ user: { _id: string; name: string; email: string; role: 'admin' | 'member'; organizationId: string } }>('/auth/login', body);
+export const logoutAccount = () => authRequest<{ message: string }>('/auth/logout', {});
+export const fetchCurrentUser = async () => {
+  const res = await apiFetch(`${API_BASE}/auth/me`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Not authenticated');
+  return extractData<{ user: { _id: string; name: string; email: string; role: 'admin' | 'member'; organizationId: string } }>(await res.json());
+};
+export const fetchOrganizationMembers = async () => {
+  const res = await apiFetch(`${API_BASE}/organization/members`, { credentials: 'include', cache: 'no-store' });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.message || 'Could not load members');
+  return extractData<{ members: { _id: string; name: string; email: string; role: 'admin' | 'member' }[]; currentUserRole: 'admin' | 'member' }>(json);
+};
+export const inviteOrganizationMember = (email: string) => authRequest('/organization/invitations', { email });
+export const updateOrganizationMemberRole = (id: string, role: 'admin' | 'member') => authRequest(`/organization/members/${id}/role`, { role }, 'PATCH');
 
 function extractData<T>(json: unknown): T {
   if (
@@ -30,7 +55,7 @@ function extractData<T>(json: unknown): T {
 
 export async function fetchDocuments(): Promise<DocumentItem[]> {
   try {
-    const res = await fetch(`${API_BASE}/document`, {
+    const res = await apiFetch(`${API_BASE}/document`, {
       cache: 'no-store',
     });
     if (!res.ok) {
@@ -45,7 +70,7 @@ export async function fetchDocuments(): Promise<DocumentItem[]> {
 }
 
 export async function fetchDocument(id: string): Promise<DocumentItem> {
-  const res = await fetch(`${API_BASE}/document/${id}`, {
+  const res = await apiFetch(`${API_BASE}/document/${id}`, {
     cache: 'no-store',
   });
   if (!res.ok) {
@@ -70,7 +95,7 @@ export async function uploadDocument(file: File): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
 
-  const res = await fetch(`${API_BASE}/ingest/doc`, {
+  const res = await apiFetch(`${API_BASE}/ingest/doc`, {
     method: 'POST',
     body: formData,
   });
@@ -95,7 +120,7 @@ export async function uploadDocument(file: File): Promise<UploadResponse> {
 }
 
 export async function ingestGithubRepository(repoName: string) {
-  const res = await fetch(`${API_BASE}/ingest/repo`, {
+  const res = await apiFetch(`${API_BASE}/ingest/repo`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -132,7 +157,7 @@ export async function searchDocument(
   query: string,
   documentId?: string,
 ): Promise<SearchResponse> {
-  const res = await fetch(`${API_BASE}/retrieve/doc`, {
+  const res = await apiFetch(`${API_BASE}/retrieve/doc`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -166,7 +191,7 @@ export async function searchRepository(
   query: string,
   repoName: string,
 ): Promise<SearchResponse> {
-  const res = await fetch(`${API_BASE}/retrieve/repo`, {
+  const res = await apiFetch(`${API_BASE}/retrieve/repo`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, repoName }),
@@ -192,7 +217,7 @@ export async function searchRepository(
 
 export async function fetchQnas(): Promise<QAItem[]> {
   try {
-    const res = await fetch(`${API_BASE}/chat/qna`, {
+    const res = await apiFetch(`${API_BASE}/chat/qna`, {
       cache: 'no-store',
     });
     if (!res.ok) {
@@ -207,7 +232,7 @@ export async function fetchQnas(): Promise<QAItem[]> {
 }
 
 export async function fetchQna(id: string): Promise<QAItem> {
-  const res = await fetch(`${API_BASE}/chat/qna/${id}`, {
+  const res = await apiFetch(`${API_BASE}/chat/qna/${id}`, {
     cache: 'no-store',
   });
   if (!res.ok) {
@@ -219,7 +244,7 @@ export async function fetchQna(id: string): Promise<QAItem> {
 
 export async function fetchRepositoryQnas(): Promise<QAItem[]> {
   try {
-    const res = await fetch(`${API_BASE}/retrieve/repo/qna`, { cache: 'no-store' });
+    const res = await apiFetch(`${API_BASE}/retrieve/repo/qna`, { cache: 'no-store' });
     if (!res.ok) {
       return [];
     }
@@ -232,7 +257,7 @@ export async function fetchRepositoryQnas(): Promise<QAItem[]> {
 
 export async function fetchGithubStatus(): Promise<GithubStatusResponse> {
   try {
-    const res = await fetch(`${API_BASE}/github/status`, {
+    const res = await apiFetch(`${API_BASE}/github/status`, {
       cache: 'no-store',
     });
     if (!res.ok) {
@@ -247,7 +272,7 @@ export async function fetchGithubStatus(): Promise<GithubStatusResponse> {
 }
 
 export async function disconnectGithub(): Promise<{ message: string }> {
-  const res = await fetch(`${API_BASE}/github/disconnect`, {
+  const res = await apiFetch(`${API_BASE}/github/disconnect`, {
     method: 'POST',
   });
   if (!res.ok) {
@@ -263,7 +288,7 @@ export function getGithubLoginUrl(): string {
 
 export async function fetchGithubRepositories(): Promise<GithubRepo[]> {
   try {
-    const res = await fetch(`${API_BASE}/github/repos`, {
+    const res = await apiFetch(`${API_BASE}/github/repos`, {
       cache: 'no-store',
     });
     if (!res.ok) {
@@ -285,7 +310,7 @@ export async function fetchRepositoryTree(
   const params = new URLSearchParams({ owner, repo });
   if (branch) params.append('branch', branch);
 
-  const res = await fetch(`${API_BASE}/github/tree?${params.toString()}`, {
+  const res = await apiFetch(`${API_BASE}/github/tree?${params.toString()}`, {
     cache: 'no-store',
   });
 
@@ -316,7 +341,7 @@ export async function fetchRepositoryContent(
   const params = new URLSearchParams({ owner, repo, path });
   if (branch) params.append('branch', branch);
 
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/github/content?${params.toString()}`,
     {
       cache: 'no-store',
@@ -353,12 +378,12 @@ export async function extractRequirements(params: {
     if (params.documentId) {
       formData.append('documentId', params.documentId);
     }
-    res = await fetch(`${API_BASE}/trace/extract`, {
+    res = await apiFetch(`${API_BASE}/trace/extract`, {
       method: 'POST',
       body: formData,
     });
   } else if (params.documentId) {
-    res = await fetch(`${API_BASE}/trace/extract`, {
+    res = await apiFetch(`${API_BASE}/trace/extract`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ documentId: params.documentId }),
@@ -394,7 +419,7 @@ export async function approveTraceRequirements(data: {
   documentName?: string;
   requirements: TraceRequirement[];
 }): Promise<ApproveTraceResponse> {
-  const res = await fetch(`${API_BASE}/trace/approve`, {
+  const res = await apiFetch(`${API_BASE}/trace/approve`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -421,7 +446,7 @@ export async function approveTraceRequirements(data: {
 
 export async function fetchTraceProjects(): Promise<TraceProject[]> {
   try {
-    const res = await fetch(`${API_BASE}/trace/projects`, {
+    const res = await apiFetch(`${API_BASE}/trace/projects`, {
       cache: 'no-store',
     });
     if (!res.ok) return [];
@@ -437,7 +462,7 @@ export async function fetchTraceRequirementsByRepo(
   repoName: string,
 ): Promise<RequirementDoc[]> {
   try {
-    const res = await fetch(
+    const res = await apiFetch(
       `${API_BASE}/trace/requirements/${encodeURIComponent(repoName)}`,
       {
         cache: 'no-store',
@@ -459,7 +484,7 @@ export async function deleteTraceProject(id: string): Promise<{
   message: string;
   deletedRequirements: number;
 }> {
-  const res = await fetch(`${API_BASE}/trace/projects/${encodeURIComponent(id)}`, {
+  const res = await apiFetch(`${API_BASE}/trace/projects/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
 
@@ -487,7 +512,7 @@ export async function deleteTraceRequirement(id: string): Promise<{
   message: string;
   deletedRequirementId: string;
 }> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE}/trace/requirements/${encodeURIComponent(id)}`,
     { method: 'DELETE' },
   );

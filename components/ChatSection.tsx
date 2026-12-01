@@ -1,9 +1,11 @@
-'use client';
+"use client";
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { DocumentItem, QAItem } from '../lib/types';
+import React, { useState, useRef, useEffect, useMemo } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import devmindLogo from "@/public/devmind-logo.png";
+import { RobotMascot } from "./GithubWorkspace";
+import { DocumentItem, QAItem } from "../lib/types";
 import {
   ArrowUp,
   Sparkles,
@@ -22,7 +24,7 @@ import {
   PanelLeftClose,
   PanelRightOpen,
   PanelRightClose,
-} from 'lucide-react';
+} from "lucide-react";
 
 interface ChatSectionProps {
   selectedDocument: DocumentItem | null;
@@ -33,7 +35,7 @@ interface ChatSectionProps {
   onNewQuestion: () => void;
   isLoading: boolean;
   isInitialLoading?: boolean;
-  contextType?: 'document' | 'repository';
+  contextType?: "document" | "repository";
   contextName?: string;
   contextReady?: boolean;
   leftSidebarOpen?: boolean;
@@ -50,7 +52,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   onNewQuestion,
   isLoading,
   isInitialLoading = false,
-  contextType = 'document',
+  contextType = "document",
   contextName,
   contextReady,
   leftSidebarOpen = true,
@@ -58,9 +60,11 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   rightSidebarOpen = true,
   onToggleRightSidebar,
 }) => {
-  const [inputQuestion, setInputQuestion] = useState('');
+  const [inputQuestion, setInputQuestion] = useState("");
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
-  const [expandedSourcesId, setExpandedSourcesId] = useState<string | null>(null);
+  const [expandedSourcesId, setExpandedSourcesId] = useState<string | null>(
+    null,
+  );
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [thinkingStepIndex, setThinkingStepIndex] = useState(0);
   const [thinkingElapsed, setThinkingElapsed] = useState(0);
@@ -69,28 +73,28 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   const thinkingSteps = useMemo(() => {
     return [
       {
-        label: 'Thinking...',
-        detail: 'Understanding question intent & context...',
+        label: "Thinking...",
+        detail: "Understanding question intent & context...",
       },
       {
-        label: 'Parsing Query Semantics...',
-        detail: 'Generating dense vector embedding representation...',
+        label: "Parsing Query Semantics...",
+        detail: "Generating dense vector embedding representation...",
       },
       {
-        label: 'Searching Knowledge Base...',
-        detail: 'Executing cosine vector similarity retrieval...',
+        label: "Searching Knowledge Base...",
+        detail: "Executing cosine vector similarity retrieval...",
       },
       {
-        label: 'Extracting Context Chunks...',
-        detail: 'Selecting top matching document passages...',
+        label: "Extracting Context Chunks...",
+        detail: "Selecting top matching document passages...",
       },
       {
-        label: 'Synthesizing Response...',
-        detail: 'Formulating grounded answer with Gemini...',
+        label: "Synthesizing Response...",
+        detail: "Formulating grounded answer with Gemini...",
       },
       {
-        label: 'Polishing & Structuring...',
-        detail: 'Formatting citations, key points & final answer...',
+        label: "Polishing & Structuring...",
+        detail: "Formatting citations, key points & final answer...",
       },
     ];
   }, []);
@@ -116,7 +120,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   }, [isLoading, thinkingSteps.length]);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -128,7 +132,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
     if (!inputQuestion.trim() || isLoading) return;
 
     const q = inputQuestion.trim();
-    setInputQuestion('');
+    setInputQuestion("");
     setPendingQuestion(q);
     try {
       await onAskQuestion(q);
@@ -177,28 +181,29 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
       return [];
     }
 
-    const docName = activeContextName || 'this source';
+    const docName = activeContextName || "this source";
 
-    if (contextType === 'repository') {
+    if (contextType === "repository") {
       return [
         `What is the purpose and structure of ${docName}?`,
-        'Summarize the main modules and how they work together.',
-        'Where is the main application logic implemented?',
+        "Summarize the main modules and how they work together.",
+        "Where is the main application logic implemented?",
       ];
     }
 
     return [
       `What is the main topic of ${docName}?`,
-      'Summarize the key points and findings in bullet format.',
-      'What policies, terms, or actions are specified in this document?',
+      "Summarize the key points and findings in bullet format.",
+      "What policies, terms, or actions are specified in this document?",
     ];
   }, [activeContextName, contextType, hasActiveContext]);
 
   const qaKey =
-    currentQA?._id || currentQA?.id || currentQA?.timestamp || 'qa-active';
+    currentQA?._id || currentQA?.id || currentQA?.timestamp || "qa-active";
   const isSourcesExpanded = expandedSourcesId === qaKey;
-  const hasSources =
-    Boolean(currentQA?.rawChunks && currentQA.rawChunks.length > 0);
+  const hasSources = Boolean(
+    currentQA?.rawChunks && currentQA.rawChunks.length > 0,
+  );
 
   const showAnswerView = !isNewChat && currentQA && !isLoading;
   const showLoadingView = isLoading;
@@ -207,14 +212,18 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
   return (
     <div className="flex flex-col h-full relative font-sans bg-[radial-gradient(ellipse_70%_60%_at_28%_45%,rgba(215,232,255,0.7),transparent_60%),radial-gradient(ellipse_65%_65%_at_86%_32%,rgba(255,238,226,0.7),transparent_55%)]">
       {/* Top Banner: Selected Context Indicator */}
-      {contextType !== 'repository' && (
+      {contextType !== "repository" && (
         <div className="px-5 py-3 border-b border-slate-100/70 bg-white/40 backdrop-blur-md flex items-center justify-between shrink-0 z-10">
           <div className="flex items-center gap-3 min-w-0">
             {onToggleLeftSidebar && (
               <button
                 type="button"
                 onClick={onToggleLeftSidebar}
-                title={leftSidebarOpen ? 'Collapse Left Sidebar (Workspaces)' : 'Open Left Sidebar (Workspaces)'}
+                title={
+                  leftSidebarOpen
+                    ? "Collapse Left Sidebar (Workspaces)"
+                    : "Open Left Sidebar (Workspaces)"
+                }
                 className="p-1.5 rounded-xl border border-slate-200/80 bg-white/80 hover:bg-white text-slate-700 hover:text-slate-900 shadow-[0_2px_8px_rgba(120,135,170,0.06)] hover:shadow-xs transition-all cursor-pointer shrink-0"
               >
                 {leftSidebarOpen ? (
@@ -245,7 +254,7 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
                         className="truncate max-w-[200px] sm:max-w-xs md:max-w-md"
                         title={activeContextName}
                       >
-                        {activeContextName ?? 'No document selected'}
+                        {activeContextName ?? "No document selected"}
                       </span>
                       {selectedDocument?.fileUrl && (
                         <a
@@ -277,34 +286,23 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {contextType === 'document' && selectedDocument?.status === 'processing' && (
-              <div className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full animate-pulse">
-                <Loader2 className="w-3 h-3 animate-spin text-amber-600" />
-                <span>Embedding chunks...</span>
-              </div>
-            )}
-
-            {/* Quick Auth Navigation */}
-            <div className="hidden sm:flex items-center gap-1.5 mr-1">
-              <Link
-                href="/login"
-                className="px-2.5 py-1.5 rounded-xl border border-slate-200/80 bg-white/80 hover:bg-white text-slate-700 hover:text-slate-900 text-xs font-medium shadow-2xs hover:shadow-xs transition-all cursor-pointer"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="px-2.5 py-1.5 rounded-xl text-white bg-blue-600 hover:bg-blue-700 text-xs font-medium shadow-2xs shadow-blue-500/20 hover:shadow-xs transition-all cursor-pointer"
-              >
-                Register
-              </Link>
-            </div>
+            {contextType === "document" &&
+              selectedDocument?.status === "processing" && (
+                <div className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full animate-pulse">
+                  <Loader2 className="w-3 h-3 animate-spin text-amber-600" />
+                  <span>Embedding chunks...</span>
+                </div>
+              )}
 
             {onToggleRightSidebar && (
               <button
                 type="button"
                 onClick={onToggleRightSidebar}
-                title={rightSidebarOpen ? 'Collapse Right Sidebar (Documents & Chats)' : 'Open Right Sidebar (Documents & Chats)'}
+                title={
+                  rightSidebarOpen
+                    ? "Collapse Right Sidebar (Documents & Chats)"
+                    : "Open Right Sidebar (Documents & Chats)"
+                }
                 className="p-1.5 rounded-xl border border-slate-200/80 bg-white/80 hover:bg-white text-slate-700 hover:text-slate-900 shadow-[0_2px_8px_rgba(120,135,170,0.06)] hover:shadow-xs transition-all cursor-pointer shrink-0"
               >
                 {rightSidebarOpen ? (
@@ -335,10 +333,10 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
             </div>
             <h3 className="text-2xl md:text-3xl font-extrabold text-[#0c1017] tracking-tight mb-2">
               {isInitialLoading ? (
-                'Loading workspace...'
+                "Loading workspace..."
               ) : hasActiveContext ? (
                 <>
-                  What&apos;s on the agenda{' '}
+                  What&apos;s on the agenda{" "}
                   <span className="relative inline-block">
                     today
                     {/* Robot Mascot holding the word "today" without obscuring it */}
@@ -348,22 +346,22 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
                   </span>
                   ?
                 </>
-              ) : contextType === 'repository' ? (
-                'Select a repository to begin'
+              ) : contextType === "repository" ? (
+                "Select a repository to begin"
               ) : (
-                'Select a document to begin'
+                "Select a document to begin"
               )}
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed mb-8 max-w-md break-words [overflow-wrap:anywhere]">
               {isInitialLoading
-                ? 'Retrieving documents and indexed knowledge base...'
+                ? "Retrieving documents and indexed knowledge base..."
                 : hasActiveContext
-                  ? contextType === 'repository'
+                  ? contextType === "repository"
                     ? `Ask questions about ${activeContextName}. Answers use code chunks indexed from this repository.`
                     : `Ask questions about ${activeContextName} to extract insights, summarize sections, and query semantic vector embeddings.`
-                  : contextType === 'repository'
-                    ? 'Choose a repository from the right sidebar to start asking questions.'
-                    : 'Choose a document from the right sidebar to start asking questions.'}
+                  : contextType === "repository"
+                    ? "Choose a repository from the right sidebar to start asking questions."
+                    : "Choose a document from the right sidebar to start asking questions."}
             </p>
 
             {isInitialLoading ? (
@@ -471,8 +469,8 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
                   {currentQA.createdAt && (
                     <span className="text-[10px] text-slate-400">
                       {new Date(currentQA.createdAt).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </span>
                   )}
@@ -578,15 +576,15 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
                           >
                             <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1 font-mono">
                               <span className="font-semibold text-slate-700 truncate">
-                                {typeof chunk.metadata?.filePath === 'string'
-                                  ? `${chunk.metadata.filePath}${typeof chunk.metadata.startLine === 'number' ? `:${chunk.metadata.startLine}` : ''}`
+                                {typeof chunk.metadata?.filePath === "string"
+                                  ? `${chunk.metadata.filePath}${typeof chunk.metadata.startLine === "number" ? `:${chunk.metadata.startLine}` : ""}`
                                   : `Source #${cIdx + 1}`}
                               </span>
                               <span className="text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1 py-0.2 rounded font-medium">
-                                Vector Score:{' '}
-                                {typeof chunk.score === 'number'
-                                    ? chunk.score.toFixed(3)
-                                    : 'N/A'}
+                                Vector Score:{" "}
+                                {typeof chunk.score === "number"
+                                  ? chunk.score.toFixed(3)
+                                  : "N/A"}
                               </span>
                             </div>
                             <p className="text-slate-700 leading-relaxed font-sans">
@@ -617,7 +615,9 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
             <span>New Question</span>
           </button>
           <p className="text-[10px] text-center text-slate-400 mt-2">
-            Responses are grounded on retrieved {contextType === 'repository' ? 'repository code' : 'document'} chunks.
+            Responses are grounded on retrieved{" "}
+            {contextType === "repository" ? "repository code" : "document"}{" "}
+            chunks.
           </p>
         </div>
       ) : (
@@ -634,10 +634,14 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
                 disabled={isLoading || isInitialLoading || !hasActiveContext}
                 placeholder={
                   isInitialLoading
-                    ? 'Loading workspace documents...'
+                    ? "Loading workspace documents..."
                     : hasActiveContext
-                      ? contextType === 'repository' ? 'Ask a question about this repository...' : 'ask question about this document...'
-                      : contextType === 'repository' ? 'Select a repository to ask questions...' : 'Select a document to ask questions...'
+                      ? contextType === "repository"
+                        ? "Ask a question about this repository..."
+                        : "ask question about this document..."
+                      : contextType === "repository"
+                        ? "Select a repository to ask questions..."
+                        : "Select a document to ask questions..."
                 }
                 className="flex-1 min-w-0 bg-transparent py-3 pl-1 pr-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden disabled:opacity-60 disabled:cursor-not-allowed font-medium"
               />
@@ -661,7 +665,9 @@ export const ChatSection: React.FC<ChatSectionProps> = ({
             </div>
           </form>
           <p className="text-[10px] text-center text-slate-400 mt-2">
-            Responses are grounded on retrieved {contextType === 'repository' ? 'repository code' : 'document'} chunks.
+            Responses are grounded on retrieved{" "}
+            {contextType === "repository" ? "repository code" : "document"}{" "}
+            chunks.
           </p>
         </div>
       )}
