@@ -962,19 +962,11 @@ export const GithubWorkspace: React.FC<GithubWorkspaceProps> = ({
             {/* Top Section: Left Headline + 3 Cards with Robot peeking behind Card 3 */}
             <div className="w-full max-w-3xl flex flex-col">
               {/* Left Greeting Headline (Sitting directly above Card 1 & Card 2) */}
-              <div className="text-left mb-[-38px] max-w-md z-10 pointer-events-none">
-                <h1 className="text-2xl sm:text-3xl md:text-[32px] font-extrabold text-slate-900 tracking-tight leading-snug pointer-events-auto">
-                  Hi {githubUser?.username || "Developer"}, Ready to
-                  <br className="hidden sm:inline" /> Achieve Great Things?
-                </h1>
-              </div>
 
               {/* Three Feature Cards (With Robot physically mounted directly on Card 3) */}
-              <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 pt-16">
+              <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
                 {/* Card 1: Fast Start */}
-                <div
-                  className="bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-5 shadow-[0_8px_25px_rgba(120,135,170,0.08)] text-left flex flex-col justify-between min-h-[200px]"
-                >
+                <div className="group bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-4 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[150px]">
                   <div>
                     {/* Icon: Orange stacked isometric layers */}
                     <div className="w-9 h-9 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-center mb-3 text-amber-600 shadow-2xs">
@@ -1008,9 +1000,8 @@ export const GithubWorkspace: React.FC<GithubWorkspaceProps> = ({
                         />
                       </svg>
                     </div>
-                    <p className="text-xs font-semibold text-slate-800 leading-snug">
-                      Index repositories, explore source trees, and analyze
-                      commit histories — all in sync.
+                    <p className="text-xs text-slate-600 leading-snug">
+                      Index repositories and review commits.
                     </p>
                   </div>
                   <span className="text-[10px] font-semibold text-slate-400 tracking-wider mt-4 block">
@@ -1019,9 +1010,7 @@ export const GithubWorkspace: React.FC<GithubWorkspaceProps> = ({
                 </div>
 
                 {/* Card 2: AI Assistant */}
-                <div
-                  className="bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-5 shadow-[0_8px_25px_rgba(120,135,170,0.08)] text-left flex flex-col justify-between min-h-[200px]"
-                >
+                <div className="group bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-4 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[150px]">
                   <div>
                     {/* Icon: Slack-style 4-color symbol */}
                     <div className="w-9 h-9 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-center mb-3 shadow-2xs">
@@ -1053,8 +1042,7 @@ export const GithubWorkspace: React.FC<GithubWorkspaceProps> = ({
                       </svg>
                     </div>
                     <p className="text-xs font-semibold text-slate-800 leading-snug group-hover:text-blue-600 transition-colors">
-                      Stay connected with codebase logic, debug issues, and
-                      align architecture effortlessly with AI.
+                      Ask questions about your codebase.
                     </p>
                   </div>
                   <span className="text-[10px] font-semibold text-slate-400 tracking-wider mt-4 block">
@@ -1067,15 +1055,13 @@ export const GithubWorkspace: React.FC<GithubWorkspaceProps> = ({
                   {/* Robot Mascot peaking directly behind Card 3 with hands clutching the top edge */}
                   <div className="absolute -top-[98px] left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center">
                     {/* 3D Robot Mascot SVG */}
-                    <div className="transform hover:scale-105 transition-transform duration-200">
+                    {/* <div className="transform hover:scale-105 transition-transform duration-200">
                       <RobotMascot size={135} />
-                    </div>
+                    </div> */}
                   </div>
 
                   {/* Card 3 Body */}
-                  <div
-                    className="relative z-10 bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-5 shadow-[0_8px_25px_rgba(120,135,170,0.08)] text-left flex flex-col justify-between min-h-[200px]"
-                  >
+                  <div className="group relative z-10 bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-4 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[150px]">
                     <div>
                       {/* Icon: Blue calendar/doc symbol */}
                       <div className="w-9 h-9 rounded-xl bg-blue-50/80 border border-blue-200/80 flex items-center justify-center mb-3 shadow-2xs">
@@ -1112,9 +1098,8 @@ export const GithubWorkspace: React.FC<GithubWorkspaceProps> = ({
                           </text>
                         </svg>
                       </div>
-                      <p className="text-xs font-semibold text-slate-800 leading-snug group-hover:text-blue-600 transition-colors">
-                        Upload project docs, specifications, and reports with
-                        automatic LangChain chunking.
+                      <p className="text-xs text-slate-600 leading-snug group-hover:text-blue-600 transition-colors">
+                        Upload project documents for analysis.
                       </p>
                     </div>
                     <span className="text-[10px] font-semibold text-slate-400 tracking-wider mt-4 block">

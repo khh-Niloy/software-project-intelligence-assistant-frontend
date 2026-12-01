@@ -805,7 +805,7 @@ export const RequirementTraceabilityView: React.FC<
               {/* Three Feature Cards Grid with Robot mounted directly on Card 3 */}
               <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 pt-16">
                 {/* Card 1: Fast Start / Mapped Projects */}
-                <div className="bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-5 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[200px]">
+                <div className="bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-4 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[150px]">
                   <div>
                     {/* Icon: Orange stacked isometric layers */}
                     <div className="w-9 h-9 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-center mb-3 text-amber-600 shadow-2xs">
@@ -848,8 +848,7 @@ export const RequirementTraceabilityView: React.FC<
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 leading-snug">
-                      Index codebase AST chunks and audit specification
-                      requirements — all in sync.
+                      Map code to specification requirements.
                     </p>
                   </div>
                   <span className="text-[10px] font-semibold text-slate-400 tracking-wider mt-4 block">
@@ -858,7 +857,7 @@ export const RequirementTraceabilityView: React.FC<
                 </div>
 
                 {/* Card 2: AI Verification & Health */}
-                <div className="bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-5 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[200px]">
+                <div className="bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-4 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[150px]">
                   <div>
                     {/* Icon: Slack-style 4-color symbol */}
                     <div className="w-9 h-9 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-center justify-center mb-3 shadow-2xs">
@@ -898,8 +897,7 @@ export const RequirementTraceabilityView: React.FC<
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 leading-snug">
-                      Track code chunk evidence, debug gaps, and verify
-                      implementation status with AI.
+                      Review requirement coverage and implementation gaps.
                     </p>
                   </div>
                   <span className="text-[10px] font-semibold text-slate-400 tracking-wider mt-4 block">
@@ -918,7 +916,7 @@ export const RequirementTraceabilityView: React.FC<
                   </div>
 
                   {/* Card 3 Body */}
-                  <div className="relative z-10 bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-5 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[200px]">
+                  <div className="relative z-10 bg-white/90 backdrop-blur-xl border border-white/95 rounded-2xl p-4 shadow-[0_8px_25px_rgba(120,135,170,0.08)] hover:shadow-[0_14px_35px_rgba(120,135,170,0.14)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between min-h-[150px]">
                     <div>
                       {/* Icon: Blue calendar/doc symbol */}
                       <div className="w-9 h-9 rounded-xl bg-blue-50/80 border border-blue-200/80 flex items-center justify-center mb-3 shadow-2xs">
@@ -964,8 +962,7 @@ export const RequirementTraceabilityView: React.FC<
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 leading-snug">
-                        Upload specification docs, PRDs, and reports with
-                        automatic LangChain chunking.
+                        Upload specifications and project documents.
                       </p>
                     </div>
                     <span className="text-[10px] font-semibold text-slate-400 tracking-wider mt-4 block">
